@@ -58,16 +58,6 @@ const io = new Server(server, {
   },
 });
 
-// MongoDB connection
-const MONGO_URI = process.env.MONGO;
-
-mongoose
-  .connect(MONGO_URI, {
-    family: 4, // forces IPv4 instead of IPv6
-  })
-  .then(() => console.log("Connected to MongoDB"))
-  .catch((error) => console.error("Error connecting to MongoDB:", error));
-
 // Middleware
 app.use(cors(corsOptions));
 app.use(cookieParser());
@@ -125,7 +115,23 @@ app.use((err, req, res, next) => {
 });
 // console.log("MONGO_URI:", process.env.MONGO);
 
+const MONGO_URI = process.env.MONGO;
 const PORT = process.env.PORT || 8800;
-server.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+
+const startServer = async () => {
+  if (!MONGO_URI) {
+    throw new Error("Missing required environment variable: MONGO");
+  }
+
+  await mongoose.connect(MONGO_URI, { family: 4 });
+  console.log("Connected to MongoDB");
+
+  server.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+};
+
+startServer().catch((error) => {
+  console.error("Failed to start server:", error);
+  process.exit(1);
 });

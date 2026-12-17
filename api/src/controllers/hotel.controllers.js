@@ -60,8 +60,20 @@ export const getHotels = async (req, res, next) => {
 };
 
 export const countByCity = async (req, res, next) => {
-  const cities = req.query.cities.split(",");
   try {
+    const citiesParam = req.query.cities;
+    if (typeof citiesParam !== "string" || !citiesParam.trim()) {
+      return res.status(400).json({ message: "The cities query parameter is required." });
+    }
+
+    const cities = citiesParam
+      .split(",")
+      .map((city) => city.trim())
+      .filter(Boolean);
+    if (cities.length === 0) {
+      return res.status(400).json({ message: "The cities query parameter is required." });
+    }
+
     const list = await Promise.all(
       cities.map((city) => {
         return Hotel.countDocuments({ city: city });
