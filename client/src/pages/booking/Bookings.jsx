@@ -184,7 +184,7 @@ const MyBookings = () => {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-3">
-                    {booking.status === "pending" &&
+                    {["pending", "confirmed"].includes(booking.status) &&
                       (booking.paymentStatus || "unpaid") === "unpaid" && (
                         <HomePayment
                           booking={booking}

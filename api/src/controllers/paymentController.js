@@ -127,8 +127,10 @@ export const createBookingCheckoutSession = async (req, res, next) => {
       return next(createError(400, "This booking has already been paid."));
     }
 
-    if (booking.status !== "pending") {
-      return next(createError(400, "Only pending bookings can be paid."));
+    if (!["pending", "confirmed"].includes(booking.status)) {
+      return next(
+        createError(400, "Only pending or confirmed bookings can be paid."),
+      );
     }
 
     const amount = Math.round(Number(booking.totalPrice || 0) * 100);
