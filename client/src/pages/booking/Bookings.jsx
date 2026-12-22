@@ -7,6 +7,7 @@ import Header from "../../components/header/Header";
 import { showToast } from "../../helpers/ToastHelper";
 import { AuthContext } from "../../context/AuthContext";
 import { trackClarityEvent } from "../../utils/clarity";
+import HomePayment from "../homePayment/homePayment";
 
 const MyBookings = () => {
   const [bookings, setBookings] = useState([]);
@@ -168,9 +169,29 @@ const MyBookings = () => {
                           {booking.status}
                         </span>
                       </p>
+                      <p>
+                        Payment:{" "}
+                        <span
+                          className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold capitalize ${
+                            booking.paymentStatus === "paid"
+                              ? "bg-green-50 text-green-700"
+                              : "bg-yellow-50 text-yellow-700"
+                          }`}
+                        >
+                          {booking.paymentStatus || "unpaid"}
+                        </span>
+                      </p>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-3">
+                    {booking.status === "pending" &&
+                      (booking.paymentStatus || "unpaid") === "unpaid" && (
+                        <HomePayment
+                          booking={booking}
+                          embedded
+                          compact
+                        />
+                      )}
                     <button
                       className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
                       data-clarity-event="booking_details_click"

@@ -390,11 +390,12 @@ const BookingDetails = () => {
             </div>
           )}
 
-          {booking.status === "pending" && (
-            <div className="border-t border-gray-200 pt-6 mt-6">
-              <HomePayment booking={booking} embedded />
-            </div>
-          )}
+          {booking.status === "pending" &&
+            (booking.paymentStatus || "unpaid") === "unpaid" && (
+              <div className="border-t border-gray-200 pt-6 mt-6">
+                <HomePayment booking={booking} embedded />
+              </div>
+            )}
 
           {["pending", "confirmed"].includes(booking.status) && (
             <div className="border-t border-gray-200 pt-6 mt-6">

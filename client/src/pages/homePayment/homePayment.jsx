@@ -4,7 +4,11 @@ import { trackClarityEvent } from "../../utils/clarity";
 
 const formatPrice = (value) => `$${Number(value || 0).toFixed(2)}`;
 
-export default function HomePayment({ booking, embedded = false }) {
+export default function HomePayment({
+  booking,
+  embedded = false,
+  compact = false,
+}) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const isBookingPayment = Boolean(booking?._id);
@@ -65,19 +69,33 @@ export default function HomePayment({ booking, embedded = false }) {
 
   return (
     <section style={embedded ? styles.embeddedPage : styles.page}>
-      <div style={embedded ? styles.embeddedPanel : styles.card}>
-        <h1 style={embedded ? styles.embeddedTitle : styles.title}>
-          {isBookingPayment ? "Complete Payment" : "Premium Plan"}
-        </h1>
-        <p style={styles.description}>
-          {isBookingPayment
-            ? `Pay securely with Stripe to confirm ${hotelName}.`
-            : "Complete your payment securely with Stripe Checkout."}
-        </p>
+      <div
+        style={
+          compact
+            ? styles.compactPanel
+            : embedded
+              ? styles.embeddedPanel
+              : styles.card
+        }
+      >
+        {!compact && (
+          <>
+            <h1 style={embedded ? styles.embeddedTitle : styles.title}>
+              {isBookingPayment ? "Complete Payment" : "Premium Plan"}
+            </h1>
+            <p style={styles.description}>
+              {isBookingPayment
+                ? `Pay securely with Stripe to confirm ${hotelName}.`
+                : "Complete your payment securely with Stripe Checkout."}
+            </p>
+          </>
+        )}
 
-        <div style={embedded ? styles.embeddedPrice : styles.price}>
-          {formatPrice(amount)}
-        </div>
+        {!compact && (
+          <div style={embedded ? styles.embeddedPrice : styles.price}>
+            {formatPrice(amount)}
+          </div>
+        )}
 
         <button
           type="button"
@@ -89,14 +107,16 @@ export default function HomePayment({ booking, embedded = false }) {
           }
           data-clarity-upgrade="payment intent"
           style={{
-            ...styles.button,
+            ...(compact ? styles.compactButton : styles.button),
             opacity: loading ? 0.7 : 1,
             cursor: loading ? "not-allowed" : "pointer",
           }}
         >
           {loading
             ? "Opening checkout..."
-            : `Pay ${formatPrice(amount)} with Stripe`}
+            : compact
+              ? `Pay ${formatPrice(amount)}`
+              : `Pay ${formatPrice(amount)} with Stripe`}
         </button>
 
         {error && <p style={styles.error}>{error}</p>}
@@ -130,6 +150,10 @@ const styles = {
   embeddedPanel: {
     width: "100%",
     maxWidth: "420px",
+  },
+  compactPanel: {
+    width: "100%",
+    minWidth: "140px",
   },
   title: {
     margin: "0 0 12px",
@@ -167,6 +191,15 @@ const styles = {
     background: "#635bff",
     color: "#ffffff",
     fontSize: "16px",
+    fontWeight: "600",
+  },
+  compactButton: {
+    padding: "10px 16px",
+    border: "none",
+    borderRadius: "6px",
+    background: "#635bff",
+    color: "#ffffff",
+    fontSize: "14px",
     fontWeight: "600",
   },
   error: {
